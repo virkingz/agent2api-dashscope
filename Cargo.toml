@@ -1,0 +1,25 @@
+[package]
+name = "agent2api-wasm-dashscope"
+version = "0.4.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "阿里云百炼（DashScope / Model Studio）的 Agent2API 提供商插件"
+repository = "https://github.com/virkingz/agent2api-dashscope"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+agent2api-wasm-sdk = { path = "vendor/agent2api-wasm-sdk" }
+serde_json = "1"
+
+[dev-dependencies]
+# 仅测试用：用网关真实的协议类型校验握手元数据。
+agent2api-provider-protocol = { path = "vendor/provider-protocol" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

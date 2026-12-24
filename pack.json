@@ -1,0 +1,20 @@
+{
+  "id": "agent2api-wasm-dashscope",
+  "name": "阿里云百炼（DashScope）",
+  "description": "接入阿里云百炼（Model Studio）：填 API 地址与 API Key 即可添加账号，自动拉取模型目录，并把百炼原生文生图/图生图接口转换为标准 OpenAI images 生成与编辑格式。",
+  "version": "0.4.0",
+  "protocol": 1,
+  "providers": [
+    {
+      "id": "dashscope",
+      "label": "阿里云百炼（DashScope）",
+      "order": 20,
+      "default_enabled": true
+    }
+  ],
+  "entry": {
+    "wasm32-unknown-unknown": "dashscope.wasm"
+  },
+  "icons": "assets",
+  "homepage": "https://github.com/virkingz/agent2api-dashscope"
+}
