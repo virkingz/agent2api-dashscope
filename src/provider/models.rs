@@ -100,9 +100,9 @@ pub fn refresh(params: &Value) -> Result<Value> {
     for id in remote.unwrap_or_default() {
         push_model(&mut models, &id);
     }
-    // 内置图像型号只属于按量计费的百炼服务。Token Plan 套餐地址的可用模型以
+    // 内置图像型号只属于按量计费的百炼服务。Token Plan / Coding Plan 套餐地址的可用模型以
     // 上游目录为准，不能把按量型号混进套餐账号的清单里诱导用户选中。
-    if !api.endpoint().token_plan {
+    if !api.endpoint().token_plan && !api.endpoint().coding_plan {
         for entry in images::CATALOG {
             push_model(&mut models, entry.0);
         }

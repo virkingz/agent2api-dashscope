@@ -213,10 +213,11 @@ pub fn normalize(params: &Value) -> Result<Value> {
     let endpoint = endpoint_of(&secret)?;
     let key = api_key(&secret)?;
     let client = Client::new(endpoint, key.clone())?;
-    // 在线校验：OpenAI 兼容的模型目录只有有效 Key 才返回 200，顺带确认地址与 Key 配套。
+    // 在线校验：按量付费与 Token Plan 的模型目录只有有效 Key 才返回 200；
+    // Coding Plan 的 `/v1/models` 是公开目录，不会校验 Key（错误 Key 会在首次对话时返回 401）。
     let models = client.models_json().map_err(|mut error| {
         error.message = format!(
-            "{}；各地域与 Token Plan 国内站、国际站的 API Key 相互独立，请确认 API 地址与 Key 配套（国内站：https://token-plan.cn-beijing.maas.aliyuncs.com；国际站：https://token-plan.ap-southeast-1.maas.aliyuncs.com）",
+            "{}；各地域、Token Plan、Coding Plan 的 API Key 相互独立，请确认 API 地址与 Key 配套（Token Plan 国内站：https://token-plan.cn-beijing.maas.aliyuncs.com；国际站：https://token-plan.ap-southeast-1.maas.aliyuncs.com；Coding Plan 国内站：https://coding.dashscope.aliyuncs.com；国际站：https://coding-intl.dashscope.aliyuncs.com）",
             client.redact(&error.message)
         );
         error

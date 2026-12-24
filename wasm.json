@@ -12,7 +12,9 @@
     "https://dashscope-us.aliyuncs.com",
     "https://cn-hongkong.dashscope.aliyuncs.com",
     "https://token-plan.ap-southeast-1.maas.aliyuncs.com",
-    "https://token-plan.cn-beijing.maas.aliyuncs.com"
+    "https://token-plan.cn-beijing.maas.aliyuncs.com",
+    "https://coding.dashscope.aliyuncs.com",
+    "https://coding-intl.dashscope.aliyuncs.com"
   ],
   "memory_mib": 128,
   "concurrency": 8

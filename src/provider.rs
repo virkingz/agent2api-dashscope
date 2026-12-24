@@ -42,7 +42,7 @@ fn metadata() -> Value {
             "placeholder": "先填 API 地址，再粘贴 sk- 开头的 API Key",
             "extra_fields": [{
                 "key": "baseUrl", "label": "API 地址（可选）",
-                "placeholder": "https://dashscope.aliyuncs.com；Token Plan 国内站 https://token-plan.cn-beijing.maas.aliyuncs.com（国际站常见地址见登录提示）",
+                "placeholder": "https://dashscope.aliyuncs.com；Token Plan / Coding Plan 国内站、国际站专属地址见登录提示",
                 "optional": true, "multiline": false
             }]
         }],
@@ -163,5 +163,42 @@ mod tests {
                 entry.origin
             );
         }
+    }
+
+    /// Coding Plan 的国内站与国际站地址也必须被识别，且 OpenAI 兼容前缀是 `/v1`。
+    #[test]
+    fn coding_plan_addresses_resolve_and_use_v1_paths() {
+        for (origin, label) in [
+            ("https://coding.dashscope.aliyuncs.com", "Coding Plan（国内站）"),
+            ("https://coding-intl.dashscope.aliyuncs.com", "Coding Plan（国际站）"),
+        ] {
+            for input in [
+                format!("{origin}/v1"),
+                format!("{origin}/v1/chat/completions"),
+                format!("{origin}/apps/anthropic"),
+            ] {
+                let endpoint = endpoint::resolve(&input).expect("Coding Plan 地址必须可识别");
+                assert!(endpoint.coding_plan);
+                assert!(!endpoint.token_plan);
+                assert_eq!(endpoint.origin, origin);
+                assert_eq!(endpoint.label, label);
+                assert_eq!(endpoint.models_url(), format!("{origin}/v1/models"));
+                assert_eq!(endpoint.chat_url(), format!("{origin}/v1/chat/completions"));
+            }
+        }
+        // 不能把 Coding Plan 误当成按量付费地址，也不能把其他 maas 业务空间域名放进来。
+        assert_ne!(
+            endpoint::resolve("https://coding.dashscope.aliyuncs.com").unwrap(),
+            endpoint::default_endpoint()
+        );
+        assert!(endpoint::resolve("https://coding-intl.dashscope.aliyuncs.com.evil.example").is_none());
+        assert!(endpoint::resolve("http://coding.dashscope.aliyuncs.com").is_none());
+
+        // 8 个地址的 prefix 必须互不相同，否则账号 identity 会冲突。
+        let mut prefixes: Vec<&str> = endpoint::ENDPOINTS.iter().map(|entry| entry.prefix).collect();
+        prefixes.sort_unstable();
+        prefixes.dedup();
+        assert_eq!(prefixes.len(), endpoint::ENDPOINTS.len());
+        assert_eq!(endpoint::ENDPOINTS.len(), 8);
     }
 }

@@ -290,6 +290,13 @@ pub fn generate(params: &Value, editing: bool) -> Result<Value> {
     let source = account::Snapshot::read()?;
     let endpoint = source.endpoint;
     let token = source.key.clone();
+    if endpoint.coding_plan {
+        return Err(Error::http(
+            400,
+            "Coding Plan 仅支持对话，不提供文生图 / 图生图接口；请改用按量付费或 Token Plan 的百炼地址",
+        )
+        .with_code("image_not_supported"));
+    }
     let url = endpoint.image_url();
     source.check()?;
     let payload = client_post(&url, &token, &body, &source)?;
